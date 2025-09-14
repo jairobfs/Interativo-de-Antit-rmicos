@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo de Antitérmicos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application uses a thematic, tab-based navigation (Visão Geral, Mecanismos, Fármacos, Riscos) to break down complex pharmacological information. This non-linear structure allows users to either follow a learning path or directly access specific information, such as the risks associated with Dengue. This is more user-friendly than a long, scrolling document, facilitating targeted learning and quick reference for healthcare professionals or students. -->
+    <!-- Visualization & Content Choices: Report Info: Mechanism of action -> Goal: Explain biochemical pathway -> Viz: Interactive HTML/CSS diagram showing prostaglandin synthesis and COX inhibition points -> Interaction: Click to reveal text -> Justification: Visualizes a complex process, making it easier to understand than text alone. | Report Info: Drug comparison -> Goal: Compare key drugs -> Viz: Tabbed interface with fact sheets -> Interaction: Click tabs to switch drugs -> Justification: Allows direct comparison of features, risks, and benefits. | Report Info: Bleeding risk -> Goal: Quantify relative risk -> Viz: Bar chart (Chart.js) -> Interaction: Hover for tooltips -> Justification: Provides an immediate visual comparison of the danger level associated with each drug. | Report Info: Disease-specific contraindications (Dengue) -> Goal: Warn users -> Viz: Interactive warning cards -> Interaction: Click to expand details -> Justification: Highlights critical safety information in an unmissable format. NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #3f3c3a;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+        .tab-button.active {
+            border-bottom-color: #2563eb;
+            color: #1e3a8a;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .drug-tab.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .mechanism-box {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .mechanism-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .details-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4">
+            <h1 class="text-2xl md:text-3xl font-bold text-center text-blue-800">Guia Interativo de Antitérmicos</h1>
+            <p class="text-center text-gray-600 mt-1">Mecanismos de Ação, Efeitos Adversos e Riscos em Doenças Hemorrágicas</p>
+        </div>
+        <nav class="bg-gray-50 border-b">
+            <div id="main-nav" class="container mx-auto flex justify-center space-x-2 sm:space-x-4 md:space-x-8">
+                <button data-tab="overview" class="tab-button active font-semibold py-3 px-2 sm:px-4 text-sm md:text-base text-gray-700 hover:bg-blue-50">Visão Geral</button>
+                <button data-tab="mechanisms" class="tab-button font-semibold py-3 px-2 sm:px-4 text-sm md:text-base text-gray-700 hover:bg-blue-50">Mecanismos</button>
+                <button data-tab="drugs" class="tab-button font-semibold py-3 px-2 sm:px-4 text-sm md:text-base text-gray-700 hover:bg-blue-50">Fármacos</button>
+                <button data-tab="risks" class="tab-button font-semibold py-3 px-2 sm:px-4 text-sm md:text-base text-gray-700 hover:bg-blue-50">Riscos e Alertas</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <section id="overview" class="content-section active">
+             <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4">O Que é a Febre e Como Atuam os Antitérmicos?</h2>
+                <p class="mb-4 text-gray-700 leading-relaxed">A febre não é uma doença, mas sim um mecanismo de defesa do corpo. É uma elevação da temperatura corporal controlada pelo hipotálamo, uma área do cérebro que funciona como um termostato. Infecções, inflamações ou outras condições podem levar à produção de substâncias chamadas pirógenos, que "avisam" o hipotálamo para aumentar a temperatura corporal.</p>
+                <p class="mb-4 text-gray-700 leading-relaxed">Os antitérmicos, também conhecidos como antipiréticos, são medicamentos que atuam para "reajustar" este termostato de volta ao normal. Eles não curam a causa da febre, mas aliviam o sintoma, proporcionando conforto e prevenindo complicações de temperaturas muito elevadas, como convulsões febris em crianças.</p>
+                <div class="mt-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                    <h3 class="font-semibold text-lg text-blue-800">Objetivo desta Aplicação</h3>
+                    <p class="text-gray-800 mt-2">Esta ferramenta foi desenhada para explorar de forma interativa como os principais antitérmicos funcionam, comparar suas características e, crucialmente, alertar sobre seus riscos, especialmente em condições que aumentam a chance de sangramentos, como a Dengue. Navegue pelas abas acima para aprofundar seu conhecimento.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="mechanisms" class="content-section">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-blue-700 mb-2">O Alvo Central: A Via das Prostaglandinas</h2>
+                <p class="mb-6 text-gray-700">A maioria dos antitérmicos atua inibindo enzimas chamadas ciclo-oxigenases (COX), que são essenciais para a produção de prostaglandinas. A Prostaglandina E2 (PGE2), em particular, é a principal responsável por elevar o ponto de ajuste da temperatura no hipotálamo. Ao bloquear a produção de PGE2, os antitérmicos reduzem a febre. Clique nos blocos abaixo para ver detalhes.</p>
+                
+                <div class="text-center font-mono text-gray-600 mb-6">
+                    <div class="p-3 bg-yellow-100 rounded-md inline-block">Fosfolipídios da Membrana</div>
+                    <div class="text-2xl my-2">↓ <span class="text-sm">(Fosfolipase A2)</span></div>
+                    <div class="p-3 bg-orange-100 rounded-md inline-block">Ácido Araquidônico</div>
+                    <div class="text-2xl my-2">↓</div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 items-start">
+                    <div class="relative p-4 border-2 border-dashed border-gray-300 rounded-lg">
+                        <span class="absolute -top-3 -left-3 bg-blue-600 text-white font-bold text-sm px-2 py-1 rounded-full">Alvo 1</span>
+                        <h3 class="text-center text-xl font-semibold mb-2 text-blue-800">Enzimas COX</h3>
+                        <div class="flex justify-around text-center">
+                            <div>
+                                <div class="p-2 bg-blue-100 rounded-md">COX-1</div>
+                                <div class="text-xs mt-1">(Constitutiva)</div>
+                            </div>
+                            <div>
+                                <div class="p-2 bg-indigo-100 rounded-md">COX-2</div>
+                                <div class="text-xs mt-1">(Induzível)</div>
+                            </div>
+                            <div>
+                                <div class="p-2 bg-purple-100 rounded-md">COX-3</div>
+                                <div class="text-xs mt-1">(Cérebro)</div>
+                            </div>
+                        </div>
+                        <div class="text-2xl text-center my-2">↓</div>
+                        <div class="p-3 bg-red-100 rounded-md text-center">Prostaglandinas (ex: PGE2)</div>
+                    </div>
+                    <div>
+                        <div id="mechanism-cox12" class="mechanism-box bg-white p-4 rounded-lg border border-gray-200 mb-3">
+                            <h4 class="font-bold text-lg text-gray-800">AINES (Ibuprofeno, AAS)</h4>
+                            <p class="text-sm text-gray-600">Inibição não seletiva de COX-1 e COX-2.</p>
+                        </div>
+                        <div class="details-panel ml-4 border-l-2 border-blue-200">
+                             <p class="p-3 text-sm text-gray-700">Os Anti-inflamatórios Não Esteroides (AINES) bloqueiam tanto a COX-1 (presente na proteção gástrica e agregação plaquetária) quanto a COX-2 (induzida na inflamação e febre). A inibição da COX-1 é a principal causa dos seus efeitos adversos, como irritação gástrica e risco aumentado de sangramento.</p>
+                        </div>
+
+                         <div id="mechanism-cox3" class="mechanism-box bg-white p-4 rounded-lg border border-gray-200 mb-3">
+                            <h4 class="font-bold text-lg text-gray-800">Paracetamol (Acetaminofeno)</h4>
+                            <p class="text-sm text-gray-600">Ação central, possivelmente via COX-3.</p>
+                        </div>
+                         <div class="details-panel ml-4 border-l-2 border-indigo-200">
+                             <p class="p-3 text-sm text-gray-700">O mecanismo exato ainda é debatido, mas acredita-se que o paracetamol atue predominantemente no sistema nervoso central, inibindo uma variante da COX, a COX-3. Por ter pouca ação periférica, não possui efeito anti-inflamatório significativo e tem menor risco de efeitos gastrointestinais e hemorrágicos em doses terapêuticas.</p>
+                        </div>
+                        
+                        <div id="mechanism-central" class="mechanism-box bg-white p-4 rounded-lg border border-gray-200 mb-3">
+                            <h4 class="font-bold text-lg text-gray-800">Dipirona (Metamizol)</h4>
+                            <p class="text-sm text-gray-600">Ação central complexa.</p>
+                        </div>
+                        <div class="details-panel ml-4 border-l-2 border-purple-200">
+                             <p class="p-3 text-sm text-gray-700">A dipirona também tem um mecanismo complexo e central. Inibe as enzimas COX no cérebro e também parece ativar outras vias analgésicas no corpo, como as vias opioidérgica e canabinoide. Assim como o paracetamol, possui fraca ação anti-inflamatória periférica.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="drugs" class="content-section">
+             <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4">Análise dos Principais Fármacos</h2>
+                <p class="mb-6 text-gray-700">Cada antitérmico possui um perfil único de eficácia, segurança e efeitos adversos. Escolha um fármaco abaixo para ver uma análise detalhada, incluindo seu mecanismo primário e os principais pontos de atenção.</p>
+                <div id="drug-nav" class="flex flex-wrap gap-2 border-b-2 border-gray-200 mb-6 pb-2">
+                    <button data-drug="paracetamol" class="drug-tab active px-4 py-2 rounded-t-lg font-medium text-sm md:text-base">Paracetamol</button>
+                    <button data-drug="dipirona" class="drug-tab px-4 py-2 rounded-t-lg font-medium text-sm md:text-base">Dipirona</button>
+                    <button data-drug="ibuprofeno" class="drug-tab px-4 py-2 rounded-t-lg font-medium text-sm md:text-base">Ibuprofeno</button>
+                    <button data-drug="aas" class="drug-tab px-4 py-2 rounded-t-lg font-medium text-sm md:text-base">AAS (Aspirina)</button>
+                </div>
+
+                <div id="drug-content-area">
+                </div>
+            </div>
+        </section>
+
+        <section id="risks" class="content-section">
+            <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                <h2 class="text-2xl font-bold text-red-700 mb-4">Riscos Hemorrágicos e Populações Vulneráveis</h2>
+                <p class="mb-6 text-gray-700">O principal risco associado a alguns antitérmicos é a sua interferência na coagulação sanguínea. Isso ocorre porque a enzima COX-1 é responsável pela produção de tromboxano A2, uma substância que promove a agregação das plaquetas, etapa fundamental para estancar sangramentos. Ao inibir a COX-1, os AINES diminuem a capacidade de coagulação.</p>
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Risco Relativo de Sangramento por Antitérmico</h3>
+                <div class="chart-container">
+                    <canvas id="bleedingRiskChart"></canvas>
+                </div>
+                 <p class="text-xs text-center text-gray-500 mt-2">Gráfico ilustrativo baseado no mecanismo de ação. Não representa dados de um estudo específico.</p>
+            </div>
+            
+             <div class="bg-white p-6 rounded-lg shadow-md">
+                 <h2 class="text-2xl font-bold text-red-700 mb-4">Alerta Especial: Dengue e Outras Doenças Hemorrágicas</h2>
+                 <p class="mb-6 text-gray-700">Em doenças que já afetam as plaquetas ou a coagulação, como a Dengue, o uso de AINES é extremamente perigoso e contraindicado, pois pode agravar o quadro e levar a hemorragias graves.</p>
+                 <div class="grid md:grid-cols-2 gap-6">
+                     <div class="p-5 rounded-lg bg-red-50 border border-red-200">
+                         <h3 class="font-bold text-xl text-red-800">⛔ Contraindicados na Suspeita de Dengue</h3>
+                         <ul class="mt-3 space-y-2 list-disc list-inside text-red-900">
+                             <li><span class="font-semibold">Ibuprofeno, Nimesulida, Diclofenaco:</span> Todos os AINES, por inibirem a função plaquetária.</li>
+                             <li><span class="font-semibold">Ácido Acetilsalicílico (AAS):</span> Além do efeito antiplaquetário, pode estar associado à Síndrome de Reye em crianças e adolescentes.</li>
+                         </ul>
+                         <p class="mt-4 text-sm text-red-700"><strong>Razão:</strong> A Dengue causa plaquetopenia (redução do número de plaquetas). O uso de AINES potencializa o risco de sangramentos (gengival, nasal, gastrointestinal) e pode mascarar a evolução para formas graves da doença.</p>
+                     </div>
+                     <div class="p-5 rounded-lg bg-green-50 border border-green-200">
+                         <h3 class="font-bold text-xl text-green-800">✅ Recomendados na Suspeita de Dengue</h3>
+                          <ul class="mt-3 space-y-2 list-disc list-inside text-green-900">
+                             <li><span class="font-semibold">Paracetamol:</span> É o antitérmico de primeira escolha, pois não interfere significativamente na coagulação ou na função plaquetária.</li>
+                             <li><span class="font-semibold">Dipirona:</span> Também é uma opção segura, com baixo risco de interferência na hemostasia.</li>
+                         </ul>
+                         <p class="mt-4 text-sm text-green-700"><strong>Atenção:</strong> Mesmo com os medicamentos seguros, é fundamental respeitar as doses recomendadas e procurar atendimento médico. A hidratação intensa é a medida mais importante no tratamento da Dengue.</p>
+                     </div>
+                 </div>
+             </div>
+        </section>
+        
+    </main>
+
+    <footer class="text-center py-6 mt-8 bg-gray-100 border-t">
+        <p class="text-sm text-gray-500">Esta aplicação é uma ferramenta educacional. As informações aqui contidas não substituem a consulta médica.</p>
+        <p class="text-xs text-gray-400 mt-2">Referências baseadas em: Goodman & Gilman's: The Pharmacological Basis of Therapeutics; Katzung, B.G. Basic & Clinical Pharmacology; Diretrizes do Ministério da Saúde do Brasil.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab-button');
+            const sections = document.querySelectorAll('.content-section');
+            const mainNav = document.getElementById('main-nav');
+            
+            const drugTabs = document.querySelectorAll('.drug-tab');
+            const drugContentArea = document.getElementById('drug-content-area');
+
+            const drugData = {
+                paracetamol: {
+                    title: "Paracetamol (Acetaminofeno)",
+                    content: `
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg text-gray-800 mb-2">Como age?</h4>
+                                <p class="text-gray-700">Atua principalmente no Sistema Nervoso Central, inibindo a produção de prostaglandinas no cérebro. Tem pouca ação anti-inflamatória periférica.</p>
+                                <h4 class="font-semibold text-lg text-gray-800 mt-4 mb-2">Pontos-chave:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                    <li>Seguro do ponto de vista hemorrágico.</li>
+                                    <li>Antitérmico e analgésico de primeira escolha em muitas situações.</li>
+                                    <li>Não causa irritação gástrica significativa.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                                <h4 class="font-bold text-yellow-800">⚠️ Principal Risco: Hepatotoxicidade</h4>
+                                <p class="text-yellow-900 text-sm mt-2">Em doses elevadas (overdose), o paracetamol pode causar danos graves e irreversíveis ao fígado. É crucial respeitar a dose máxima diária (geralmente 4g para adultos) e ter cuidado com o uso concomitante de múltiplos medicamentos que contenham paracetamol em sua fórmula.</p>
+                            </div>
+                        </div>
+                    `
+                },
+                dipirona: {
+                    title: "Dipirona (Metamizol)",
+                    content: `
+                       <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg text-gray-800 mb-2">Como age?</h4>
+                                <p class="text-gray-700">Possui um mecanismo de ação complexo, com efeito antitérmico e analgésico potente. Inibe as COX no cérebro e ativa outras vias de alívio da dor.</p>
+                                <h4 class="font-semibold text-lg text-gray-800 mt-4 mb-2">Pontos-chave:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                    <li>Segura do ponto de vista hemorrágico.</li>
+                                    <li>Efeito analgésico e antitérmico mais potente que o paracetamol para muitas pessoas.</li>
+                                     <li>Pode causar hipotensão, especialmente se administrada de forma intravenosa rápida.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                                <h4 class="font-bold text-yellow-800">⚠️ Risco Raro: Agranulocitose</h4>
+                                <p class="text-yellow-900 text-sm mt-2">A dipirona está associada a um risco muito raro, porém grave, de agranulocitose (uma queda drástica de glóbulos brancos de defesa). Por este motivo, seu uso é restrito ou proibido em alguns países (como EUA e Reino Unido), mas amplamente utilizada no Brasil e Europa.</p>
+                            </div>
+                        </div>
+                    `
+                },
+                ibuprofeno: {
+                    title: "Ibuprofeno",
+                    content: `
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg text-gray-800 mb-2">Como age?</h4>
+                                <p class="text-gray-700">É um Anti-inflamatório Não Esteroide (AINE) clássico. Inibe de forma não seletiva as enzimas COX-1 e COX-2, reduzindo a febre, a dor e a inflamação.</p>
+                                <h4 class="font-semibold text-lg text-gray-800 mt-4 mb-2">Pontos-chave:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                    <li>Excelente efeito anti-inflamatório, além de antitérmico e analgésico.</li>
+                                    <li>Disponível em diversas doses e formulações.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                                <h4 class="font-bold text-red-800">⚠️ Principais Riscos: Hemorragia e Lesão Gástrica</h4>
+                                <p class="text-red-900 text-sm mt-2">Por inibir a COX-1, o ibuprofeno interfere na agregação plaquetária (aumentando o risco de sangramento) e diminui a proteção da mucosa do estômago (podendo causar gastrite e úlceras). É contraindicado na suspeita de Dengue.</p>
+                            </div>
+                        </div>
+                    `
+                },
+                aas: {
+                    title: "AAS (Ácido Acetilsalicílico)",
+                    content: `
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-lg text-gray-800 mb-2">Como age?</h4>
+                                <p class="text-gray-700">Também um AINE, inibe de forma irreversível a COX-1 e a COX-2. Seu efeito na COX-1 plaquetária é duradouro.</p>
+                                <h4 class="font-semibold text-lg text-gray-800 mt-4 mb-2">Pontos-chave:</h4>
+                                <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                    <li>Em baixas doses (AAS infantil), é usado como antiagregante plaquetário para prevenir eventos cardiovasculares.</li>
+                                    <li>Seu uso como antitérmico e analgésico de rotina diminuiu devido ao seu perfil de risco.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                                <h4 class="font-bold text-red-800">⚠️ Principais Riscos: Hemorragia e Síndrome de Reye</h4>
+                                <p class="text-red-900 text-sm mt-2">Possui o maior risco de sangramento entre os AINES comuns devido à inibição irreversível das plaquetas. Em crianças e adolescentes com infecções virais, pode causar a Síndrome de Reye, uma condição rara mas muito grave que afeta o cérebro e o fígado. É contraindicado na suspeita de Dengue.</p>
+                            </div>
+                        </div>
+                    `
+                }
+            };
+
+            function updateDrugContent(drug) {
+                if (drugData[drug]) {
+                    drugContentArea.innerHTML = `
+                        <h3 class="text-xl md:text-2xl font-bold text-blue-800 mb-4">${drugData[drug].title}</h3>
+                        ${drugData[drug].content}
+                    `;
+                }
+            }
+
+            mainNav.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    const targetTab = e.target.dataset.tab;
+                    tabs.forEach(tab => tab.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+
+                    e.target.classList.add('active');
+                    document.getElementById(targetTab).classList.add('active');
+
+                    if (targetTab === 'risks') {
+                        renderBleedingRiskChart();
+                    }
+                }
+            });
+
+            document.getElementById('drug-nav').addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    const targetDrug = e.target.dataset.drug;
+                    drugTabs.forEach(tab => tab.classList.remove('active'));
+                    e.target.classList.add('active');
+                    updateDrugContent(targetDrug);
+                }
+            });
+
+            updateDrugContent('paracetamol');
+
+            const mechanismBoxes = document.querySelectorAll('.mechanism-box');
+            mechanismBoxes.forEach(box => {
+                box.addEventListener('click', () => {
+                    const detailsPanel = box.nextElementSibling;
+                    if (detailsPanel.style.maxHeight) {
+                        detailsPanel.style.maxHeight = null;
+                    } else {
+                        document.querySelectorAll('.details-panel').forEach(p => p.style.maxHeight = null);
+                        detailsPanel.style.maxHeight = detailsPanel.scrollHeight + "px";
+                    }
+                });
+            });
+
+            let bleedingChartInstance = null;
+            function renderBleedingRiskChart() {
+                const ctx = document.getElementById('bleedingRiskChart').getContext('2d');
+                if(bleedingChartInstance) {
+                   bleedingChartInstance.destroy();
+                }
+                bleedingChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Paracetamol', 'Dipirona', 'Ibuprofeno', 'AAS (Aspirina)'],
+                        datasets: [{
+                            label: 'Risco Relativo de Sangramento',
+                            data: [1, 1, 5, 8],
+                            backgroundColor: [
+                                'rgba(75, 192, 192, 0.6)',
+                                'rgba(54, 162, 235, 0.6)',
+                                'rgba(255, 159, 64, 0.6)',
+                                'rgba(255, 99, 132, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 159, 64, 1)',
+                                'rgba(255, 99, 132, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.x !== null) {
+                                            const val = context.parsed.x;
+                                            if (val <= 1) label += 'Muito Baixo';
+                                            else if (val <= 5) label += 'Moderado';
+                                            else label += 'Alto';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Nível de Risco (Ilustrativo)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
